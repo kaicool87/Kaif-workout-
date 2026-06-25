@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kaif's Gains">
+<meta name="theme-color" content="#0A0A0F">
+<title>Kaif's Workout</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: #0A0A0F;
+    color: #E2E8F0;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
+    min-height: 100vh;
+    padding-bottom: 40px;
+  }
+
+  /* HEADER */
+  .header {
+    padding: 56px 20px 20px;
+    border-bottom: 1px solid #1E1E2E;
+  }
+  .header-eyebrow {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #6366F1;
+    margin-bottom: 6px;
+  }
+  .header-title {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+  .header-sub {
+    font-size: 12px;
+    color: #475569;
+    margin-top: 5px;
+    font-weight: 500;
+  }
+
+  /* DAY TABS */
+  .day-tabs {
+    display: flex;
+    gap: 8px;
+    padding: 16px 20px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .day-tabs::-webkit-scrollbar { display: none; }
+
+  .day-tab {
+    flex-shrink: 0;
+    padding: 8px 14px;
+    border-radius: 10px;
+    border: 1px solid #1E1E2E;
+    background: #12121C;
+    color: #64748B;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .day-tab.active {
+    color: #fff;
+    border-color: var(--c);
+    background: var(--c);
+  }
+
+  /* SESSION HERO */
+  .session-hero {
+    margin: 0 20px 16px;
+    padding: 16px;
+    border-radius: 14px;
+    background: #12121C;
+    border-left: 4px solid var(--session-color);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .session-hero-text .name {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .session-hero-text .meta {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-top: 3px;
+    color: var(--session-color);
+  }
+
+  /* TIMELINE BAR */
+  .timeline-wrap { padding: 0 20px 16px; }
+  .timeline-label {
+    font-size: 10px;
+    color: #475569;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .timeline-bar {
+    display: flex;
+    border-radius: 6px;
+    overflow: hidden;
+    height: 24px;
+    gap: 2px;
+  }
+  .tl-seg {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .tl-seg span {
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .timeline-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .tl-dot {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10px;
+    color: #64748B;
+  }
+  .tl-dot-circle {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+  }
+
+  /* MUSCLE GROUP CARDS */
+  .groups { padding: 0 20px; display: flex; flex-direction: column; gap: 10px; }
+
+  .group-card {
+    background: #12121C;
+    border-radius: 14px;
+    border: 1px solid #1E1E2E;
+    overflow: hidden;
+  }
+
+  .group-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 16px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .group-header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .group-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+  .group-name {
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .group-count {
+    font-size: 11px;
+    color: #475569;
+  }
+  .group-toggle {
+    font-size: 20px;
+    color: #475569;
+    line-height: 1;
+    font-weight: 300;
+  }
+
+  .exercise-table { border-top: 1px solid #1E1E2E; }
+
+  .ex-col-headers {
+    display: grid;
+    grid-template-columns: 1fr 44px 72px 58px;
+    gap: 6px;
+    padding: 8px 16px;
+    border-bottom: 1px solid #1A1A28;
+  }
+  .ex-col-headers span {
+    font-size: 9px;
+    color: #475569;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .ex-row {
+    padding: 11px 16px;
+    border-bottom: 1px solid #141420;
+  }
+  .ex-row:last-child { border-bottom: none; }
+
+  .ex-main {
+    display: grid;
+    grid-template-columns: 1fr 44px 72px 58px;
+    gap: 6px;
+    align-items: center;
+  }
+  .ex-name { font-size: 13px; font-weight: 600; line-height: 1.3; }
+  .ex-val { font-size: 13px; color: #94A3B8; }
+  .ex-rest { font-size: 12px; font-weight: 700; }
+  .ex-note {
+    margin-top: 5px;
+    font-size: 11px;
+    color: #475569;
+    line-height: 1.4;
+  }
+
+  /* PRINCIPLES */
+  .principles {
+    margin: 16px 20px 0;
+    padding: 16px;
+    background: #0D0D1A;
+    border-radius: 14px;
+    border: 1px solid #1E1E2E;
+  }
+  .principles-label {
+    font-size: 10px;
+    color: #6366F1;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .principle {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    margin-bottom: 8px;
+  }
+  .principle:last-child { margin-bottom: 0; }
+  .principle-icon { font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+  .principle-text { font-size: 12px; color: #64748B; line-height: 1.5; }
+
+  /* INSTALL BANNER */
+  .install-banner {
+    margin: 16px 20px 0;
+    padding: 14px 16px;
+    background: #0F0F1E;
+    border-radius: 14px;
+    border: 1px solid #2D2D4E;
+  }
+  .install-banner-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: #818CF8;
+    margin-bottom: 4px;
+    letter-spacing: 0.05em;
+  }
+  .install-banner-text {
+    font-size: 11px;
+    color: #475569;
+    line-height: 1.5;
+  }
+
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-eyebrow">Kaif's Strength Program</div>
+  <div class="header-title">Neural Drive<br>Training</div>
+  <div class="header-sub">1–5 rep strength focus · 3–4 min rest · 90 min sessions</div>
+</div>
+
+<div class="day-tabs" id="dayTabs"></div>
+
+<div class="session-hero" id="sessionHero">
+  <div class="session-hero-text">
+    <div class="name" id="sessionName"></div>
+    <div class="meta" id="sessionMeta"></div>
+  </div>
+</div>
+
+<div class="timeline-wrap">
+  <div class="timeline-label">Session Timeline</div>
+  <div class="timeline-bar" id="timelineBar"></div>
+  <div class="timeline-legend" id="timelineLegend"></div>
+</div>
+
+<div class="groups" id="groupsContainer"></div>
+
+<div class="principles">
+  <div class="principles-label">Neural Drive Principles</div>
+  <div class="principle"><span class="principle-icon">⚡</span><span class="principle-text">White-knuckle the bar — irradiation effect activates full-body tension</span></div>
+  <div class="principle"><span class="principle-icon">⏱</span><span class="principle-text">3–5 min rest between ALL heavy sets — refill ATP completely</span></div>
+  <div class="principle"><span class="principle-icon">🔥</span><span class="principle-text">1–5 rep range on all compound lifts — train the nerve, not just muscle</span></div>
+  <div class="principle"><span class="principle-icon">🍽</span><span class="principle-text">Maintenance calories + 1g protein per lb of bodyweight</span></div>
+</div>
+
+<div class="install-banner">
+  <div class="install-banner-title">📲 Add to Home Screen</div>
+  <div class="install-banner-text">iPhone: tap the Share button → "Add to Home Screen"<br>Android: tap the menu (⋮) → "Add to Home Screen"</div>
+</div>
+
+<script>
+const plan = [
+  {
+    day: "Mon",
+    label: "Back + Biceps",
+    tag: "2× / week · 90 min",
+    color: "#3B82F6",
+    groups: [
+      {
+        name: "Back",
+        exercises: [
+          { name: "Deadlift", sets: "4", reps: "3–5", rest: "4 min", note: "Squeeze bar, full-body tension" },
+          { name: "Weighted Pull-Ups", sets: "4", reps: "3–5", rest: "4 min", note: "Dead hang, slow eccentric" },
+          { name: "Barbell Row", sets: "3", reps: "4–5", rest: "3 min", note: "Chest to pad, squeeze at top" },
+          { name: "Chest-Supported DB Row", sets: "3", reps: "5", rest: "3 min", note: "Isolates back, no momentum" },
+          { name: "Face Pulls", sets: "3", reps: "10–12", rest: "2 min", note: "Rear delt + rotator cuff health" },
+        ]
+      },
+      {
+        name: "Biceps",
+        exercises: [
+          { name: "Barbell Curl", sets: "3", reps: "4–5", rest: "3 min", note: "Heavy, strict form" },
+          { name: "Incline DB Curl", sets: "3", reps: "5", rest: "3 min", note: "Full stretch at bottom" },
+          { name: "Hammer Curl", sets: "3", reps: "5", rest: "2 min", note: "Brachialis + brachioradialis" },
+          { name: "Cable Curl (pause rep)", sets: "3", reps: "5", rest: "2 min", note: "2 sec pause at peak" },
+        ]
+      },
+      {
+        name: "Abs",
+        exercises: [
+          { name: "Hanging Leg Raises", sets: "3", reps: "10–12", rest: "1 min", note: "" },
+          { name: "Ab Wheel Rollout", sets: "3", reps: "8–10", rest: "1 min", note: "" },
+        ]
+      }
+    ]
+  },
+  {
+    day: "Tue",
+    label: "Chest + Triceps",
+    tag: "1× / week · 90 min",
+    color: "#EF4444",
+    groups: [
+      {
+        name: "Chest",
+        exercises: [
+          { name: "Barbell Bench Press", sets: "4", reps: "3–5", rest: "4 min", note: "Pause 2 sec on chest (pause rep)" },
+          { name: "Incline DB Press", sets: "4", reps: "4–5", rest: "3 min", note: "3 sec eccentric on the way down" },
+          { name: "Weighted Dips", sets: "3", reps: "4–5", rest: "3 min", note: "Lean forward for chest emphasis" },
+          { name: "Low Cable Fly", sets: "3", reps: "8–10", rest: "2 min", note: "Squeeze at top, not a swing" },
+          { name: "Push-Up Cluster Set", sets: "3", reps: "1-1-1 cluster", rest: "3 min", note: "Explosive, loaded with vest if possible" },
+        ]
+      },
+      {
+        name: "Triceps",
+        exercises: [
+          { name: "Close-Grip Bench Press", sets: "4", reps: "4–5", rest: "3 min", note: "Elbows tucked, pause at bottom" },
+          { name: "Overhead Tricep Extension", sets: "3", reps: "5", rest: "3 min", note: "Full stretch overhead" },
+          { name: "Tricep Dips", sets: "3", reps: "4–5", rest: "3 min", note: "Upright torso, tricep focus" },
+          { name: "Cable Pushdown (pause rep)", sets: "3", reps: "5", rest: "2 min", note: "2 sec hold at full lockout" },
+        ]
+      },
+      {
+        name: "Abs",
+        exercises: [
+          { name: "Plank", sets: "3", reps: "45 sec", rest: "1 min", note: "" },
+          { name: "Bicycle Crunch", sets: "3", reps: "15/side", rest: "1 min", note: "" },
+        ]
+      }
+    ]
+  },
+  {
+    day: "Thu",
+    label: "Legs",
+    tag: "2× / week · 90 min",
+    color: "#10B981",
+    groups: [
+      {
+        name: "Legs",
+        exercises: [
+          { name: "Barbell Back Squat", sets: "4", reps: "3–5", rest: "4 min", note: "Break parallel, white-knuckle bar" },
+          { name: "Romanian Deadlift", sets: "4", reps: "4–5", rest: "3 min", note: "Hip hinge, feel the hamstring stretch" },
+          { name: "Bulgarian Split Squat", sets: "3", reps: "4–5/leg", rest: "3 min", note: "Brutal single-leg strength" },
+          { name: "Leg Press", sets: "3", reps: "5", rest: "3 min", note: "Heavy, full range of motion" },
+          { name: "Seated Calf Raise (isometric)", sets: "3", reps: "5 + 5 sec hold", rest: "2 min", note: "Pause at peak contraction" },
+        ]
+      },
+      {
+        name: "Abs",
+        exercises: [
+          { name: "Weighted Decline Sit-Up", sets: "3", reps: "10", rest: "1 min", note: "" },
+          { name: "Dragon Flag (eccentric)", sets: "3", reps: "5 slow", rest: "2 min", note: "5 sec lower — advanced core" },
+        ]
+      }
+    ]
+  },
+  {
+    day: "Fri",
+    label: "Shoulders + Back",
+    tag: "2× / week · 90 min",
+    color: "#8B5CF6",
+    groups: [
+      {
+        name: "Shoulders",
+        exercises: [
+          { name: "Overhead Press (barbell)", sets: "4", reps: "3–5", rest: "4 min", note: "Full-body tension, brace core" },
+          { name: "DB Arnold Press", sets: "3", reps: "4–5", rest: "3 min", note: "Full rotation, slow and heavy" },
+          { name: "Seated DB Lateral Raise", sets: "3", reps: "8–10", rest: "2 min", note: "Strict, no swinging" },
+          { name: "Barbell Shrug (iso hold)", sets: "3", reps: "5 + 3 sec hold", rest: "2 min", note: "Trap and upper shoulder density" },
+          { name: "Rear Delt DB Fly", sets: "3", reps: "8–10", rest: "2 min", note: "Chest on bench, elbows soft" },
+        ]
+      },
+      {
+        name: "Back (2nd Hit)",
+        exercises: [
+          { name: "Rack Pull (below knee)", sets: "4", reps: "3–5", rest: "4 min", note: "Heavier than deadlift — back overload" },
+          { name: "Meadows Row", sets: "3", reps: "4–5/side", rest: "3 min", note: "Single-arm, heavy, back thickness" },
+          { name: "Seated Cable Row", sets: "3", reps: "5", rest: "3 min", note: "Pause 2 sec at chest, squeeze" },
+          { name: "Straight-Arm Pulldown", sets: "3", reps: "8–10", rest: "2 min", note: "Lat isolation — mimics stroke pull" },
+        ]
+      },
+      {
+        name: "Abs",
+        exercises: [
+          { name: "Cable Crunch", sets: "3", reps: "10–12", rest: "1 min", note: "" },
+          { name: "Hollow Body Hold", sets: "3", reps: "30 sec", rest: "1 min", note: "" },
+        ]
+      }
+    ]
+  },
+  {
+    day: "Sat",
+    label: "Legs (2nd Hit)",
+    tag: "2× / week · 90 min",
+    color: "#F59E0B",
+    groups: [
+      {
+        name: "Legs",
+        exercises: [
+          { name: "Front Squat", sets: "4", reps: "3–5", rest: "4 min", note: "Quad dominant, different from back squat" },
+          { name: "Lying Leg Curl (eccentric)", sets: "4", reps: "5", rest: "3 min", note: "5 sec slow lower — hamstring overload" },
+          { name: "Hack Squat", sets: "3", reps: "4–5", rest: "3 min", note: "Feet high = glutes/hams, low = quads" },
+          { name: "Walking Lunge (weighted)", sets: "3", reps: "5/leg", rest: "3 min", note: "DB or barbell, torso tall" },
+          { name: "Standing Calf Raise", sets: "3", reps: "5 + 5 sec hold", rest: "2 min", note: "Different angle from Thursday" },
+        ]
+      },
+      {
+        name: "Abs",
+        exercises: [
+          { name: "Hanging Knee Raise", sets: "3", reps: "12", rest: "1 min", note: "" },
+          { name: "Side Plank", sets: "3", reps: "30 sec/side", rest: "1 min", note: "" },
+        ]
+      }
+    ]
+  }
+];
+
+const timeline = [
+  { label: "Warm-Up", dur: "10 min", flex: 1, color: "#64748B" },
+  { label: "Group 1", dur: "35 min", flex: 3.5, color: "#3B82F6" },
+  { label: "Group 2", dur: "30 min", flex: 3, color: "#8B5CF6" },
+  { label: "Abs", dur: "10 min", flex: 1, color: "#10B981" },
+  { label: "Cooldown", dur: "5 min", flex: 0.5, color: "#64748B" },
+];
+
+let activeDay = 0;
+let expandedGroups = {};
+
+function render() {
+  renderTabs();
+  renderSession();
+}
+
+function renderTabs() {
+  const container = document.getElementById('dayTabs');
+  container.innerHTML = '';
+  plan.forEach((d, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'day-tab' + (i === activeDay ? ' active' : '');
+    btn.style.setProperty('--c', d.color);
+    if (i === activeDay) btn.style.background = d.color;
+    btn.textContent = d.day;
+    btn.onclick = () => { activeDay = i; expandedGroups = {}; render(); };
+    container.appendChild(btn);
+  });
+}
+
+function renderSession() {
+  const s = plan[activeDay];
+  document.getElementById('sessionHero').style.setProperty('--session-color', s.color);
+  document.getElementById('sessionHero').style.borderLeftColor = s.color;
+  document.getElementById('sessionName').textContent = s.label;
+  document.getElementById('sessionMeta').textContent = s.tag;
+  document.getElementById('sessionMeta').style.color = s.color;
+
+  // Timeline
+  const bar = document.getElementById('timelineBar');
+  bar.innerHTML = '';
+  const legend = document.getElementById('timelineLegend');
+  legend.innerHTML = '';
+  timeline.forEach(t => {
+    const seg = document.createElement('div');
+    seg.className = 'tl-seg';
+    seg.style.flex = t.flex;
+    seg.style.background = t.color + '33';
+    seg.style.borderRight = '2px solid #0A0A0F';
+    const sp = document.createElement('span');
+    sp.style.color = t.color;
+    sp.textContent = t.dur;
+    seg.appendChild(sp);
+    bar.appendChild(seg);
+
+    const dot = document.createElement('div');
+    dot.className = 'tl-dot';
+    dot.innerHTML = `<div class="tl-dot-circle" style="background:${t.color}"></div>${t.label}`;
+    legend.appendChild(dot);
+  });
+
+  // Groups
+  const gc = document.getElementById('groupsContainer');
+  gc.innerHTML = '';
+  s.groups.forEach((g, gi) => {
+    const dotColor = g.name === 'Abs' ? '#10B981' : s.color;
+    const card = document.createElement('div');
+    card.className = 'group-card';
+
+    const header = document.createElement('div');
+    header.className = 'group-header';
+    header.innerHTML = `
+      <div class="group-header-left">
+        <div class="group-dot" style="background:${dotColor}"></div>
+        <span class="group-name">${g.name}</span>
+        <span class="group-count">${g.exercises.length} exercises</span>
+      </div>
+      <span class="group-toggle" id="toggle-${gi}">${expandedGroups[gi] ? '−' : '+'}</span>
+    `;
+    header.onclick = () => {
+      expandedGroups[gi] = !expandedGroups[gi];
+      const table = document.getElementById('table-' + gi);
+      const tog = document.getElementById('toggle-' + gi);
+      table.classList.toggle('hidden', !expandedGroups[gi]);
+      tog.textContent = expandedGroups[gi] ? '−' : '+';
+    };
+    card.appendChild(header);
+
+    const table = document.createElement('div');
+    table.className = 'exercise-table' + (expandedGroups[gi] ? '' : ' hidden');
+    table.id = 'table-' + gi;
+
+    const headers = document.createElement('div');
+    headers.className = 'ex-col-headers';
+    headers.innerHTML = '<span>Exercise</span><span>Sets</span><span>Reps</span><span>Rest</span>';
+    table.appendChild(headers);
+
+    g.exercises.forEach(ex => {
+      const row = document.createElement('div');
+      row.className = 'ex-row';
+      row.innerHTML = `
+        <div class="ex-main">
+          <span class="ex-name">${ex.name}</span>
+          <span class="ex-val">${ex.sets}</span>
+          <span class="ex-val">${ex.reps}</span>
+          <span class="ex-rest" style="color:${dotColor}">${ex.rest}</span>
+        </div>
+        ${ex.note ? `<div class="ex-note">↳ ${ex.note}</div>` : ''}
+      `;
+      table.appendChild(row);
+    });
+
+    card.appendChild(table);
+    gc.appendChild(card);
+  });
+}
+
+render();
+</script>
+</body>
+</html>
